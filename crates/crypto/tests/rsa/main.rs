@@ -3,6 +3,6 @@ mod key;
 mod oracle;
 mod shape;
 mod speed;
-mod strict;
 mod support;
+mod validation;
 mod vector;
