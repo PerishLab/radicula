@@ -58,7 +58,7 @@ fn blocking() {
         let held = seat.file();
         File::lock(&held).unwrap();
         let mut peer = seat.spawn(mode, "public", "block");
-        peer.ready();
+        peer.arrive();
         peer.pending();
         File::unlock(&held).unwrap();
         assert_eq!(peer.wait(), 0);
@@ -92,7 +92,7 @@ fn crash() {
     let seat = Seat::new();
     let _file = seat.file();
     let mut peer = seat.spawn(Mode::Exclusive, "public", "hold");
-    peer.ready();
+    peer.arrive();
     assert_eq!(seat.probe(Mode::Exclusive, "std"), 75);
     peer.stop();
     assert_eq!(seat.probe(Mode::Exclusive, "std"), 0);

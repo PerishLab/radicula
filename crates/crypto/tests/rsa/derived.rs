@@ -2,11 +2,11 @@ use radicula_crypto::Error;
 use radicula_crypto::rsa::{Hash, Pss};
 use serde_json::Value;
 
-use crate::oracle::{Pair, plain, salted};
+use crate::oracle::{Oracle, plain, salted};
 use crate::support::{Rng, Secret, digest, hex, load, named, pick, stream};
 use crate::vector::cavp::records;
 
-fn pairing(pair: &Pair, secret: &Secret, hash: Hash, rng: &mut Rng) {
+fn pairing(pair: &Oracle, secret: &Secret, hash: Hash, rng: &mut Rng) {
     let size = digest(hash, b"").len();
     let extra = rng.below(300);
     let message = rng.bytes(1 + extra);
@@ -37,7 +37,7 @@ fn signed() {
     let mut rng = Rng::new(2029);
     for bits in [2048, 3072] {
         let secret = pick(bits);
-        let pair = Pair::new(&secret.modulus, &secret.exponent);
+        let pair = Oracle::new(&secret.modulus, &secret.exponent);
         for hash in [Hash::Sha256, Hash::Sha384, Hash::Sha512] {
             pairing(&pair, &secret, hash, &mut rng);
         }
@@ -45,7 +45,7 @@ fn signed() {
 }
 
 fn generated(entry: &Value) -> usize {
-    let pair = Pair::new(entry["n"].as_str().unwrap(), entry["e"].as_str().unwrap());
+    let pair = Oracle::new(entry["n"].as_str().unwrap(), entry["e"].as_str().unwrap());
     let mut compared = 0;
     for case in entry["cases"].as_array().unwrap() {
         let hash = named(case["hash"].as_str().unwrap()).unwrap();
@@ -104,7 +104,7 @@ fn moduli() {
             let at = 1 + rng.below(last - 1);
             modulus[at] ^= 1 << rng.below(8);
             let text: String = modulus.iter().map(|byte| format!("{byte:02x}")).collect();
-            let pair = Pair::new(&text, &row.exponent);
+            let pair = Oracle::new(&text, &row.exponent);
             let hash = named(&row.hash).unwrap();
             let verdict = match &row.salt {
                 None => pair.pkcs1(hash, &row.message, &row.signature),

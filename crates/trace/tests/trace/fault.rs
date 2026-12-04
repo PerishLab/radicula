@@ -1,5 +1,5 @@
 use super::probe::{self, Fault, Mark, Probe, Seen};
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{self as trace, Engine, Ledger, Record, Sink};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
@@ -18,7 +18,7 @@ impl Engine for Broken {
 #[test]
 fn delivery() {
     let engine = Arc::new(Broken::default());
-    let context = Context::root().with(Sink::from(engine.clone()));
+    let context = Scope::root().with(Sink::from(engine.clone()));
     let result = context.run(|| trace::run("ordinary", || Err::<(), _>("business")));
     assert_eq!(result, Err("business"));
     let task = context.run(|| trace::carry("async", async { 42 }));
@@ -32,14 +32,14 @@ fn delivery() {
 #[test]
 fn unwinds() {
     let engine = Arc::new(Broken::default());
-    let context = Context::root()
+    let context = Scope::root()
         .with(Sink::from(engine.clone()))
         .with(Mark("inside"));
     let saved = std::cell::RefCell::new(None);
     let result = catch_unwind(AssertUnwindSafe(|| {
         context.run(|| {
             trace::run("unwind", || {
-                saved.replace(Some(Context::current()));
+                saved.replace(Some(Scope::current()));
                 panic!("business failed");
             })
         })
@@ -57,7 +57,7 @@ fn unwinds() {
 fn poll() {
     let ledger = Arc::new(Ledger::default());
     let seen = Seen::default();
-    let root = Context::root()
+    let root = Scope::root()
         .with(Sink::from(ledger.clone()))
         .with(Mark("captured"));
     let mut task =
@@ -77,7 +77,7 @@ fn cleanup() {
     for ready in [false, true] {
         let ledger = Arc::new(Ledger::default());
         let seen = Seen::default();
-        let root = Context::root()
+        let root = Scope::root()
             .with(Sink::from(ledger.clone()))
             .with(Mark("captured"));
         let mut task =

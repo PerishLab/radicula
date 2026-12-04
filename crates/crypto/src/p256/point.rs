@@ -39,7 +39,7 @@ fn identity() -> Coords {
     [ZERO, P.unit(), ZERO]
 }
 
-fn sumof(left: &Coords, right: &Coords) -> Coords {
+fn add(left: &Coords, right: &Coords) -> Coords {
     let [x1, y1, z1] = left;
     let [x2, y2, z2] = right;
     let mut t0 = prod(x1, x2);
@@ -127,7 +127,7 @@ fn twice(point: &Coords) -> Coords {
     [x3, y3, z3]
 }
 
-fn onecurve(x: &Limbs, y: &Limbs) -> Choice {
+fn member(x: &Limbs, y: &Limbs) -> Choice {
     let square = P.square(x);
     let cube = prod(&square, x);
     let triple = sum(&sum(x, x), x);
@@ -195,7 +195,7 @@ impl Point {
             return Err(Error::Point);
         }
         let (x, y) = (P.lift(&x), P.lift(&y));
-        if !onecurve(&x, &y).flag() {
+        if !member(&x, &y).flag() {
             return Err(Error::Point);
         }
         Ok(Point {
@@ -220,7 +220,7 @@ impl Point {
 
     pub fn add(&self, other: &Point) -> Point {
         Point {
-            coords: sumof(&self.coords, &other.coords),
+            coords: add(&self.coords, &other.coords),
         }
     }
 
@@ -243,7 +243,7 @@ impl Point {
             table[index] = if index % 2 == 0 {
                 twice(&table[index / 2])
             } else {
-                sumof(&table[index - 1], &self.coords)
+                add(&table[index - 1], &self.coords)
             };
         }
         let mut acc = identity();
@@ -254,7 +254,7 @@ impl Point {
             let byte = scalar[index / 2];
             let nibble = if index % 2 == 0 { byte >> 4 } else { byte & 15 };
             let mut picked = select(&table, nibble);
-            acc = sumof(&acc, &picked);
+            acc = add(&acc, &picked);
             wipe(&mut picked);
         }
         for entry in table.iter_mut() {

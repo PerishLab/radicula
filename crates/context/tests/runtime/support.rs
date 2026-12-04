@@ -1,4 +1,4 @@
-use radicula_context::Context;
+use radicula_context::Scope;
 use std::cell::Cell;
 use std::future::Future;
 use std::marker::PhantomPinned;
@@ -10,11 +10,11 @@ pub struct Mark(pub &'static str);
 pub type Log = Arc<Mutex<Vec<(&'static str, Option<&'static str>)>>>;
 
 pub fn current() -> Option<&'static str> {
-    Context::current().get::<Mark>().map(|held| held.0)
+    Scope::current().get::<Mark>().map(|held| held.0)
 }
 
-pub fn context(name: &'static str) -> Context {
-    Context::root().with(Mark(name))
+pub fn context(name: &'static str) -> Scope {
+    Scope::root().with(Mark(name))
 }
 
 pub fn poll<F: Future>(future: Pin<&mut F>) -> Poll<F::Output> {

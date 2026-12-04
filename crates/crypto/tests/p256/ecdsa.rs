@@ -8,8 +8,8 @@ use crate::support::{ORDER, array, der, field, hex, load, padded, subtract, unco
 struct Record {
     message: Vec<u8>,
     key: [u8; 65],
-    first: [u8; 32],
-    second: [u8; 32],
+    coordinate: [u8; 32],
+    scalar: [u8; 32],
     pass: bool,
 }
 
@@ -27,8 +27,8 @@ fn records() -> Vec<Record> {
         out.push(Record {
             message: hex(&line("Msg")),
             key: uncompressed(&hex(&line("Qx")), &hex(&line("Qy"))),
-            first: padded(&hex(&line("R"))),
-            second: padded(&hex(&line("S"))),
+            coordinate: padded(&hex(&line("R"))),
+            scalar: padded(&hex(&line("S"))),
             pass: line("Result").starts_with('P'),
         });
     }
@@ -59,9 +59,9 @@ fn nist() {
     let rows = records();
     let (mut passed, mut failed) = (0, 0);
     for row in &rows {
-        let raw = [row.first, row.second].concat();
+        let raw = [row.coordinate, row.scalar].concat();
         let raw: [u8; 64] = array(&raw);
-        let wire = der(&row.first, &row.second);
+        let wire = der(&row.coordinate, &row.scalar);
         let one = ecdsa::ieee(&row.key, &row.message, &raw);
         let two = ecdsa::verify(&row.key, &row.message, &wire);
         assert_eq!(one, two);
@@ -167,11 +167,11 @@ fn bounds() {
     let mut above = ORDER;
     above[31] += 1;
     for bad in [[0u8; 32], ORDER, above, [0xff; 32]] {
-        for (first, second) in [(bad, row.second), (row.first, bad), (bad, bad)] {
-            let raw: [u8; 64] = array(&[first, second].concat());
+        for (coordinate, scalar) in [(bad, row.scalar), (row.coordinate, bad), (bad, bad)] {
+            let raw: [u8; 64] = array(&[coordinate, scalar].concat());
             assert_eq!(ecdsa::ieee(&row.key, &row.message, &raw), Err(Error::Auth));
             assert_eq!(
-                ecdsa::verify(&row.key, &row.message, &der(&first, &second)),
+                ecdsa::verify(&row.key, &row.message, &der(&coordinate, &scalar)),
                 Err(Error::Auth)
             );
         }
@@ -186,34 +186,34 @@ fn bounds() {
 #[test]
 fn halves() {
     let row = sample();
-    let flipped = subtract(&ORDER, &row.second);
+    let flipped = subtract(&ORDER, &row.scalar);
     assert_eq!(
-        ecdsa::verify(&row.key, &row.message, &der(&row.first, &row.second)),
+        ecdsa::verify(&row.key, &row.message, &der(&row.coordinate, &row.scalar)),
         Ok(())
     );
     assert_eq!(
-        ecdsa::verify(&row.key, &row.message, &der(&row.first, &flipped)),
+        ecdsa::verify(&row.key, &row.message, &der(&row.coordinate, &flipped)),
         Ok(())
     );
-    let raw: [u8; 64] = array(&[row.first, flipped].concat());
+    let raw: [u8; 64] = array(&[row.coordinate, flipped].concat());
     assert_eq!(ecdsa::ieee(&row.key, &row.message, &raw), Ok(()));
-    let negated = subtract(&ORDER, &row.first);
+    let negated = subtract(&ORDER, &row.coordinate);
     assert!(ecdsa::verify(&row.key, &row.message, &der(&negated, &flipped)).is_err());
-    assert!(ecdsa::verify(&row.key, &row.message, &der(&negated, &row.second)).is_err());
+    assert!(ecdsa::verify(&row.key, &row.message, &der(&negated, &row.scalar)).is_err());
 }
 
 #[test]
 fn encoding() {
     let row = sample();
-    let good = der(&row.first, &row.second);
+    let good = der(&row.coordinate, &row.scalar);
     assert_eq!(ecdsa::verify(&row.key, &row.message, &good), Ok(()));
     let mut cases: Vec<Vec<u8>> = Vec::new();
     cases.push(Vec::new());
     cases.push(good[..good.len() - 1].to_vec());
     cases.push([&good[..], &[0u8]].concat());
-    let mut longform = vec![0x30, 0x81, good[1]];
-    longform.extend_from_slice(&good[2..]);
-    cases.push(longform);
+    let mut extended = vec![0x30, 0x81, good[1]];
+    extended.extend_from_slice(&good[2..]);
+    cases.push(extended);
     let mut tag = good.clone();
     tag[0] = 0x31;
     cases.push(tag);
@@ -256,7 +256,7 @@ fn encoding() {
 #[test]
 fn keys() {
     let row = sample();
-    let good = der(&row.first, &row.second);
+    let good = der(&row.coordinate, &row.scalar);
     let mut flipped = row.key;
     flipped[50] ^= 1;
     assert_eq!(

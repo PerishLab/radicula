@@ -30,7 +30,8 @@ pub struct Claims {
     pub iss: String,
     pub sub: String,
     pub aud: Audience,
-    pub exp: u64,
+    #[serde(rename = "exp")]
+    pub expiry: u64,
     pub iat: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nbf: Option<u64>,
@@ -43,7 +44,7 @@ impl Claims {
         if self.iss.is_empty() || self.sub.is_empty() || !self.aud.valid() {
             return Err(Fault::Format);
         }
-        if self.exp <= self.iat || self.nbf.is_some_and(|n| n >= self.exp) {
+        if self.expiry <= self.iat || self.nbf.is_some_and(|n| n >= self.expiry) {
             return Err(Fault::Format);
         }
         if ["iss", "sub", "aud", "exp", "iat", "nbf"]

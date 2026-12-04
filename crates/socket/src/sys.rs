@@ -30,16 +30,16 @@ mod ffi {
     #[repr(C)]
     pub struct Msg {
         pub name: *mut u8,
-        pub namelen: u32,
+        pub size: u32,
         pub iov: *mut Iov,
         pub iovlen: usize,
         pub control: *mut u8,
-        pub controllen: usize,
+        pub length: usize,
         pub flags: i32,
     }
 
     #[repr(C)]
-    pub struct Hdr {
+    pub struct Control {
         pub len: usize,
         pub level: i32,
         pub kind: i32,
@@ -56,8 +56,8 @@ mod ffi {
         (len + unit - 1) & !(unit - 1)
     }
 
-    fn data(hdr: *mut Hdr) -> *mut u8 {
-        unsafe { (hdr as *mut u8).add(align(size_of::<Hdr>())) }
+    fn data(hdr: *mut Control) -> *mut u8 {
+        unsafe { (hdr as *mut u8).add(align(size_of::<Control>())) }
     }
 
     pub fn set(fd: i32, level: i32, name: i32, value: i32) -> Result<(), crate::error::Error> {
@@ -97,32 +97,32 @@ mod ffi {
         };
         let mut msg = Msg {
             name: name.as_mut_ptr(),
-            namelen: name.len() as u32,
+            size: name.len() as u32,
             iov: &mut iov,
             iovlen: 1,
             control: control.as_mut_ptr(),
-            controllen: control.len(),
+            length: control.len(),
             flags: 0,
         };
         let n = unsafe { recvmsg(fd, &mut msg, 0) };
         if n < 0 {
             return Err(io::Error::last_os_error());
         }
-        let from = host(&name, msg.namelen)?;
-        let mark = extract(&mut control, msg.controllen);
+        let from = host(&name, msg.size)?;
+        let mark = extract(&mut control, msg.length);
         Ok((n as usize, from, mark))
     }
 
     fn extract(control: &mut [u8], len: usize) -> Mark {
-        if len < size_of::<Hdr>() {
+        if len < size_of::<Control>() {
             return Mark::Plain;
         }
-        let hdr = unsafe { &*(control.as_ptr() as *const Hdr) };
-        if hdr.len < size_of::<Hdr>() {
+        let hdr = unsafe { &*(control.as_ptr() as *const Control) };
+        if hdr.len < size_of::<Control>() {
             return Mark::Plain;
         }
         if hdr.level == IP && hdr.kind == TOS {
-            let tos = unsafe { *data(control.as_mut_ptr() as *mut Hdr) };
+            let tos = unsafe { *data(control.as_mut_ptr() as *mut Control) };
             return Mark::parse(tos);
         }
         Mark::Plain

@@ -7,7 +7,7 @@ fn rows(name: &str) -> Vec<Value> {
     load("rfc8439.json")[name].as_array().unwrap().clone()
 }
 
-fn keystream(row: &Value, size: usize) -> Vec<u8> {
+fn bytes(row: &Value, size: usize) -> Vec<u8> {
     let mut stream = Chacha20::new(
         &array(&field(row, "key")),
         &array(&field(row, "nonce")),
@@ -31,7 +31,7 @@ fn block() {
         );
         let source = row["source"].as_str().unwrap();
         assert_eq!(out[..], field(&row, "output")[..], "{source}");
-        assert_eq!(keystream(&row, 64), out, "{source}");
+        assert_eq!(bytes(&row, 64), out, "{source}");
     }
 }
 

@@ -1,4 +1,4 @@
-import type { Json, Presence } from "./types.js";
+import type { Json, Presence } from "./model.js";
 import { Fault, list } from "./value.js";
 
 export function parts(path: string): readonly string[] {

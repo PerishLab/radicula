@@ -81,7 +81,7 @@ fn add(planes: &mut Planes, key: &Planes) {
     }
 }
 
-fn subword(word: u32) -> u32 {
+fn substitute(word: u32) -> u32 {
     let mut bytes = [0u8; 64];
     bytes[..4].copy_from_slice(&word.to_le_bytes());
     let mut planes = pack(&bytes);
@@ -115,10 +115,10 @@ impl Aes {
         for index in count..4 * (rounds + 1) {
             let mut word = words[index - 1];
             if index % count == 0 {
-                word = subword(word.rotate_right(8)) ^ constant;
+                word = substitute(word.rotate_right(8)) ^ constant;
                 constant = ((constant << 1) ^ ((constant >> 7) * 0x1b)) & 0xff;
             } else if count > 6 && index % count == 4 {
-                word = subword(word);
+                word = substitute(word);
             }
             words[index] = words[index - count] ^ word;
         }

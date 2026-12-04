@@ -1,5 +1,5 @@
 import { locate, parts } from "./pointer.js";
-import type { Handle, Json, Presence, Result, State } from "./types.js";
+import type { Handle, Json, Presence, Result, State } from "./model.js";
 import { document, Fault } from "./value.js";
 
 type Check<T extends Json> = (value: Json) => value is T;

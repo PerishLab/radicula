@@ -144,7 +144,7 @@ fn leakyopen() {
 }
 
 #[test]
-fn branchkey() {
+fn aes() {
     let _held = serial();
     let items = Pools::new(pools::<32>(207), 1, 2);
     let work = |key: &[u8; 32]| {
@@ -160,7 +160,7 @@ fn branchkey() {
 }
 
 #[test]
-fn branchdata() {
+fn ghash() {
     let _held = serial();
     let items = Pools::new(pools::<96>(208), 1, 2);
     let work = |data: &[u8; 96]| {

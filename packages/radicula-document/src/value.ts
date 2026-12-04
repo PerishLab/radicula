@@ -1,4 +1,4 @@
-import type { Json, Snapshot } from "./types.js";
+import type { Json, Snapshot } from "./model.js";
 
 export type Code = "escape" | "index" | "kind" | "number" | "pointer" | "syntax" | "type";
 

@@ -1,6 +1,6 @@
 use super::support;
 
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{self as trace, Ledger, Sink, span};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -53,7 +53,7 @@ fn recurse(depth: u8) -> u8 {
 #[test]
 fn wraps() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     context.run(|| {
         assert_eq!(step(1), 2);
     });
@@ -64,7 +64,7 @@ fn wraps() {
 #[test]
 fn weaves() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     assert_eq!(support::block(context.carry(flow())), 2);
     let flows = ledger.query(|record| record.name == "work.flow");
     let steps = ledger.query(|record| record.name == "work.step");
@@ -76,7 +76,7 @@ fn weaves() {
 #[test]
 fn borrows() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     let first = String::from("first");
     let second = String::from("second");
     let work = Work(Rc::new(String::from("borrowed")));
@@ -93,7 +93,7 @@ fn borrows() {
 #[test]
 fn recurses() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     assert_eq!(context.run(|| recurse(3)), 3);
     let seen = ledger.query(|_| true);
     assert_eq!(seen.len(), 4);
@@ -111,7 +111,7 @@ fn recurses() {
 #[test]
 fn construction() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     let future = context.run(flow);
     assert_eq!(support::block(future), 2);
     assert!(ledger.query(|_| true).is_empty());

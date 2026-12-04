@@ -66,7 +66,7 @@ fn join(words: [u64; 2]) -> u128 {
 
 pub struct Ghash {
     key: [u64; 2],
-    state: [u64; 2],
+    words: [u64; 2],
     buffer: [u8; 16],
     fill: u64,
 }
@@ -75,7 +75,7 @@ impl Ghash {
     pub fn new(key: &[u8; 16]) -> Self {
         Ghash {
             key: split(load(key)),
-            state: [0; 2],
+            words: [0; 2],
             buffer: [0u8; 16],
             fill: 0,
         }
@@ -105,12 +105,12 @@ impl Ghash {
 
     pub fn finish(mut self) -> [u8; 16] {
         self.pad();
-        join(self.state).reverse_bits().to_be_bytes()
+        join(self.words).reverse_bits().to_be_bytes()
     }
 
     fn absorb(&mut self) {
-        let value = multiply(join(self.state) ^ load(&self.buffer), join(self.key));
-        self.state = split(value);
+        let value = multiply(join(self.words) ^ load(&self.buffer), join(self.key));
+        self.words = split(value);
         self.fill = 0;
     }
 }
@@ -118,7 +118,7 @@ impl Ghash {
 impl Drop for Ghash {
     fn drop(&mut self) {
         ct::wipe(&mut self.key);
-        ct::wipe(&mut self.state);
+        ct::wipe(&mut self.words);
         ct::wipe(&mut self.buffer);
         self.fill = 0;
     }

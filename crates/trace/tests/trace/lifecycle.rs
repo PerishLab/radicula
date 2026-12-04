@@ -1,15 +1,15 @@
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{self as trace, Ledger, Sink};
 use std::sync::Arc;
 
 #[test]
 fn snapshots() {
     let ledger = Arc::new(Ledger::default());
-    let root = Context::root().with(Sink::from(ledger.clone()));
+    let root = Scope::root().with(Sink::from(ledger.clone()));
     let saved = root.run(|| {
         trace::run("parent", || {
             trace::note("phase", "before");
-            Context::current()
+            Scope::current()
         })
     });
     assert_eq!(ledger.query(|_| true).len(), 1);
@@ -26,7 +26,7 @@ fn snapshots() {
 #[test]
 fn delayed() {
     let ledger = Arc::new(Ledger::default());
-    let root = Context::root().with(Sink::from(ledger.clone()));
+    let root = Scope::root().with(Sink::from(ledger.clone()));
     let child = root.run(|| {
         trace::run("parent", || {
             trace::carry("child", async {
@@ -46,7 +46,7 @@ fn delayed() {
 #[test]
 fn reentry() {
     let ledger = Arc::new(Ledger::default());
-    let root = Context::root().with(Sink::from(ledger.clone()));
+    let root = Scope::root().with(Sink::from(ledger.clone()));
     root.run(|| trace::run("first", || {}));
     let seen = ledger.query(|_| {
         root.run(|| trace::run("next", || {}));

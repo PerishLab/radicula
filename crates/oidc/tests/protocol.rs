@@ -31,7 +31,7 @@ fn claims() -> Claims {
         iss: "https://identity.example/api".into(),
         sub: "stable-subject".into(),
         aud: Audience::One("cloud-client".into()),
-        exp: 1100,
+        expiry: 1100,
         iat: 900,
         nbf: None,
         extra: Map::from_iter([
@@ -183,7 +183,7 @@ fn shape() {
     held.extra.insert("iss".into(), json!("foreign"));
     assert_eq!(signer.sign(&held).unwrap_err(), Fault::Claim);
     held = claims();
-    held.exp = held.iat;
+    held.expiry = held.iat;
     assert_eq!(signer.sign(&held).unwrap_err(), Fault::Format);
     let mut head = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::ES256);
     head.kid = Some("fixture".into());

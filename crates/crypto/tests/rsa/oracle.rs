@@ -26,14 +26,14 @@ pub fn salted(hash: Hash, salt: usize) -> rsa::Pss {
     }
 }
 
-pub struct Pair {
+pub struct Oracle {
     pub ours: Key,
     theirs: RsaPublicKey,
 }
 
-impl Pair {
+impl Oracle {
     pub fn new(modulus: &str, exponent: &str) -> Self {
-        Pair {
+        Oracle {
             ours: make(modulus, exponent).unwrap(),
             theirs: reference(modulus, exponent),
         }
@@ -78,15 +78,15 @@ struct Tally {
     accepted: usize,
 }
 
-fn couple(group: &Value) -> Pair {
+fn couple(group: &Value) -> Oracle {
     let key = &group["publicKey"];
-    Pair::new(
+    Oracle::new(
         key["modulus"].as_str().unwrap(),
         key["publicExponent"].as_str().unwrap(),
     )
 }
 
-fn plainone(pair: &Pair, hash: Hash, test: &Value, rng: &mut Rng) -> Tally {
+fn verify(pair: &Oracle, hash: Hash, test: &Value, rng: &mut Rng) -> Tally {
     let message = hex(test["msg"].as_str().unwrap());
     let signature = hex(test["sig"].as_str().unwrap());
     let (ours, theirs) = pair.pkcs1(hash, &message, &signature);
@@ -106,12 +106,12 @@ fn plainone(pair: &Pair, hash: Hash, test: &Value, rng: &mut Rng) -> Tally {
     tally
 }
 
-fn plaingroup(group: &Value, rng: &mut Rng) -> Tally {
+fn suite(group: &Value, rng: &mut Rng) -> Tally {
     let pair = couple(group);
     let hash = named(group["sha"].as_str().unwrap()).unwrap();
     let mut tally = Tally::default();
     for test in group["tests"].as_array().unwrap() {
-        let each = plainone(&pair, hash, test, rng);
+        let each = verify(&pair, hash, test, rng);
         tally.compared += each.compared;
         tally.accepted += each.accepted;
     }
@@ -125,7 +125,7 @@ fn wycheproof() {
     for name in files("pkcs1").iter().filter(|name| !name.contains("8192")) {
         let root = load(&format!("pkcs1/{name}"));
         for group in root["testGroups"].as_array().unwrap() {
-            let each = plaingroup(group, &mut rng);
+            let each = suite(group, &mut rng);
             total.compared += each.compared;
             total.accepted += each.accepted;
         }
@@ -134,7 +134,7 @@ fn wycheproof() {
     assert_eq!(total.accepted, 68);
 }
 
-fn saltone(pair: &Pair, scheme: Pss, test: &Value, rng: &mut Rng) -> Tally {
+fn probe(pair: &Oracle, scheme: Pss, test: &Value, rng: &mut Rng) -> Tally {
     let message = hex(test["msg"].as_str().unwrap());
     let signature = hex(test["sig"].as_str().unwrap());
     let (ours, theirs) = pair.pss(scheme.hash, scheme.salt, &message, &signature);
@@ -158,7 +158,7 @@ fn saltone(pair: &Pair, scheme: Pss, test: &Value, rng: &mut Rng) -> Tally {
     tally
 }
 
-fn saltgroup(group: &Value, rng: &mut Rng) -> Tally {
+fn batch(group: &Value, rng: &mut Rng) -> Tally {
     let hash = named(group["sha"].as_str().unwrap());
     let mgf = named(group["mgfSha"].as_str().unwrap());
     let (Some(hash), Some(mgf)) = (hash, mgf) else {
@@ -175,7 +175,7 @@ fn saltgroup(group: &Value, rng: &mut Rng) -> Tally {
     };
     let mut tally = Tally::default();
     for test in group["tests"].as_array().unwrap() {
-        let each = saltone(&pair, scheme, test, rng);
+        let each = probe(&pair, scheme, test, rng);
         tally.compared += each.compared;
         tally.accepted += each.accepted;
     }
@@ -189,7 +189,7 @@ fn pss() {
     for name in files("pss") {
         let root = load(&format!("pss/{name}"));
         for group in root["testGroups"].as_array().unwrap() {
-            let each = saltgroup(group, &mut rng);
+            let each = batch(group, &mut rng);
             total.compared += each.compared;
             total.accepted += each.accepted;
         }
@@ -198,9 +198,9 @@ fn pss() {
     assert_eq!(total.accepted, 758 - 36 - 14 + 14);
 }
 
-fn oneline(row: &Record, rng: &mut Rng) {
+fn record(row: &Record, rng: &mut Rng) {
     let hash = named(&row.hash).unwrap();
-    let pair = Pair::new(&row.modulus, &row.exponent);
+    let pair = Oracle::new(&row.modulus, &row.exponent);
     let changed = flip(rng, &row.signature);
     let verdicts = match &row.salt {
         None => [
@@ -224,7 +224,7 @@ fn cavp() {
     for name in ["SigVer15_186-3.rsp", "SigVerPSS_186-3.rsp"] {
         for row in records(name) {
             if row.bits >= 2048 && named(&row.hash).is_some() {
-                oneline(&row, &mut rng);
+                record(&row, &mut rng);
                 compared += 1;
             }
         }

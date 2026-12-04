@@ -1,5 +1,5 @@
 use super::{Record, Sink};
-use radicula_context::Context;
+use radicula_context::Scope;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
@@ -18,7 +18,7 @@ pub(super) struct Frame {
 }
 
 impl Frame {
-    pub(super) fn open(name: &str, context: &Context) -> Option<Self> {
+    pub(super) fn open(name: &str, context: &Scope) -> Option<Self> {
         let sink = context.get::<Sink>()?;
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
         let opened = SystemTime::now();

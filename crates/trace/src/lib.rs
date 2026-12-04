@@ -1,4 +1,4 @@
-use radicula_context::Context;
+use radicula_context::Scope;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
@@ -87,7 +87,7 @@ impl Engine for Ledger {
 
 #[doc = "Runs a local span and returns the body's output unchanged. Return, business error and unwinding end the frame independently of retained Context views. Unwinding clears the frame without calling Engine."]
 pub fn run<R>(name: &str, work: impl FnOnce() -> R) -> R {
-    let context = Context::current();
+    let context = Scope::current();
     let frame = Frame::open(name, &context);
     let active = frame
         .as_ref()
@@ -100,7 +100,7 @@ pub fn run<R>(name: &str, work: impl FnOnce() -> R) -> R {
 
 #[doc = "Adds a tag to the current open frame. Missing sinks and already-ended frames are no-ops."]
 pub fn note(key: &str, value: &str) {
-    if let Some(frame) = Context::current().get::<Frame>() {
+    if let Some(frame) = Scope::current().get::<Frame>() {
         frame.note(key, value);
     }
 }
