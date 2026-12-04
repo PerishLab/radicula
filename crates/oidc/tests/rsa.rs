@@ -26,7 +26,7 @@ fn signature() {
         iss: "https://issuer.example".into(),
         sub: "subject".into(),
         aud: Audience::One("client".into()),
-        exp: 1100,
+        expiry: 1100,
         iat: 900,
         nbf: None,
         extra: Map::new(),

@@ -107,16 +107,16 @@ const H384: [u64; 8] = [
 
 #[derive(Clone)]
 struct Core {
-    state: [u64; 8],
+    words: [u64; 8],
     block: [u8; 128],
     fill: usize,
     total: u64,
 }
 
 impl Core {
-    fn new(state: [u64; 8]) -> Self {
+    fn new(words: [u64; 8]) -> Self {
         Core {
-            state,
+            words,
             block: [0; 128],
             fill: 0,
             total: 0,
@@ -139,7 +139,7 @@ impl Core {
         self.absorb(&[0; 128][..pad - 1]);
         self.absorb(&bits.to_be_bytes());
         let mut out = [0u8; 64];
-        for (chunk, word) in out.chunks_exact_mut(8).zip(self.state) {
+        for (chunk, word) in out.chunks_exact_mut(8).zip(self.words) {
             chunk.copy_from_slice(&word.to_be_bytes());
         }
         out
@@ -154,11 +154,11 @@ impl Core {
             if self.fill < 128 {
                 return;
             }
-            compress(&mut self.state, &self.block);
+            compress(&mut self.words, &self.block);
         }
         let mut blocks = data.chunks_exact(128);
         for block in blocks.by_ref() {
-            compress(&mut self.state, block);
+            compress(&mut self.words, block);
         }
         let rest = blocks.remainder();
         self.block[..rest.len()].copy_from_slice(rest);
@@ -168,7 +168,7 @@ impl Core {
 
 impl Drop for Core {
     fn drop(&mut self) {
-        ct::wipe(&mut self.state);
+        ct::wipe(&mut self.words);
         ct::wipe(&mut self.block);
         self.fill = 0;
         self.total = 0;

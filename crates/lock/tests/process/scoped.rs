@@ -60,7 +60,7 @@ fn contention() {
     let factory = factory(&seat);
     let gate = factory.gate("work", Policy::EXCLUSIVE).unwrap();
     let mut peer = seat.spawn(Mode::Exclusive, "std", "hold");
-    peer.ready();
+    peer.arrive();
     assert!(matches!(gate.acquire(Wait::immediate()), Err(Error::Busy)));
     assert!(matches!(
         gate.acquire(Wait::timeout(Duration::from_millis(15))),

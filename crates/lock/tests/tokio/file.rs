@@ -14,7 +14,7 @@ async fn competition() {
     let seat = Seat::new();
     let _file = seat.file();
     let mut peer = seat.spawn(Mode::Exclusive, "std", "hold");
-    peer.ready();
+    peer.arrive();
     let gate = gate(&seat);
     let (tick, ticked) = tokio::sync::oneshot::channel();
     tokio::spawn(async move {
@@ -33,7 +33,7 @@ async fn competition() {
     assert_eq!(seat.probe(Mode::Shared, "std"), 75);
     let mut waiting = seat.spawn(Mode::Exclusive, "std", "block");
     waiting = tokio::task::spawn_blocking(move || {
-        waiting.ready();
+        waiting.arrive();
         waiting.pending();
         waiting
     })

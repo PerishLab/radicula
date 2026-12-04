@@ -56,7 +56,7 @@ fn padding() {
 }
 
 #[test]
-fn digestinfo() {
+fn wrapper() {
     let (secret, key, size) = setup();
     let hash = Hash::Sha256;
     let digest = digest(hash, MESSAGE);

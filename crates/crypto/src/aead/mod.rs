@@ -59,11 +59,11 @@ impl Chacha20poly1305 {
 
     fn tag(&self, nonce: &[u8; 12], aad: &[u8], cipher: &[u8]) -> [u8; 16] {
         let mut block = Chacha20::block(&self.key, nonce, 0);
-        let mut onetime = [0u8; 32];
-        onetime.copy_from_slice(&block[..32]);
+        let mut secret = [0u8; 32];
+        secret.copy_from_slice(&block[..32]);
         ct::wipe(&mut block);
-        let mut poly = Poly1305::new(&onetime);
-        ct::wipe(&mut onetime);
+        let mut poly = Poly1305::new(&secret);
+        ct::wipe(&mut secret);
         poly.update(aad);
         pad(&mut poly, aad.len());
         poly.update(cipher);

@@ -91,14 +91,14 @@ impl Probe for Select {
     }
 }
 
-struct Assign {
+struct Copier {
     flags: Pools<Vec<bool>>,
     scratch: Vec<bool>,
     source: Vec<u8>,
     target: Vec<u8>,
 }
 
-impl Probe for Assign {
+impl Probe for Copier {
     fn prepare(&mut self, class: bool, pick: usize) {
         self.scratch.copy_from_slice(&self.flags.pick(class, pick));
     }
@@ -167,7 +167,7 @@ fn choose() {
         };
         clean(&format!("select {name}"), 20_000, &mut select);
         let (source, target) = (source.clone(), target.clone());
-        let mut assign = Assign {
+        let mut assign = Copier {
             flags: flags(),
             scratch,
             source,

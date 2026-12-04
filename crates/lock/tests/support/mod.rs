@@ -90,7 +90,7 @@ impl Peer {
         }
     }
 
-    pub fn ready(&mut self) {
+    pub fn arrive(&mut self) {
         let deadline = Instant::now() + Duration::from_secs(10);
         while !self.marker.exists() {
             assert!(

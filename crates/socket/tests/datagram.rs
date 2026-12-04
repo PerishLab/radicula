@@ -7,19 +7,19 @@ use std::time::Duration;
 const LIMIT: Duration = Duration::from_secs(5);
 const SHORT: Duration = Duration::from_millis(150);
 
-struct Pair {
+struct Link {
     left: Datagram,
     right: Datagram,
     from: SocketAddr,
     to: SocketAddr,
 }
 
-fn pair() -> Pair {
+fn pair() -> Link {
     let left = Datagram::bind("127.0.0.1:0".parse().unwrap()).unwrap();
     let right = Datagram::bind("127.0.0.1:0".parse().unwrap()).unwrap();
     let from = left.local().unwrap();
     let to = right.local().unwrap();
-    Pair {
+    Link {
         left,
         right,
         from,

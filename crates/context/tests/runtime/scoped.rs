@@ -1,5 +1,5 @@
 use super::support::{context, current, poll};
-use radicula_context::Context;
+use radicula_context::Scope;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::task::Poll;
 
@@ -17,7 +17,7 @@ fn returns() {
 #[test]
 fn nests() {
     context("outer").run(|| {
-        let captured = Context::current();
+        let captured = Scope::current();
         context("inner").run(|| assert_eq!(current(), Some("inner")));
         assert_eq!(current(), Some("outer"));
         assert_eq!(captured.get::<super::support::Mark>().unwrap().0, "outer");
@@ -39,13 +39,13 @@ fn unwinds() {
 
 #[test]
 fn absent() {
-    Context::root().with(Some(1_u8)).run(|| {
-        Context::current().with(None::<u8>).run(|| {
-            assert_eq!(*Context::current().get::<Option<u8>>().unwrap(), None);
+    Scope::root().with(Some(1_u8)).run(|| {
+        Scope::current().with(None::<u8>).run(|| {
+            assert_eq!(*Scope::current().get::<Option<u8>>().unwrap(), None);
         });
-        assert_eq!(*Context::current().get::<Option<u8>>().unwrap(), Some(1));
+        assert_eq!(*Scope::current().get::<Option<u8>>().unwrap(), Some(1));
     });
-    assert!(Context::current().get::<Option<u8>>().is_none());
+    assert!(Scope::current().get::<Option<u8>>().is_none());
 }
 
 #[test]
@@ -57,7 +57,7 @@ fn construction() {
 #[test]
 fn threads() {
     context("parent").run(|| {
-        let captured = Context::current();
+        let captured = Scope::current();
         std::thread::spawn(move || {
             assert_eq!(current(), None);
             captured.run(|| assert_eq!(current(), Some("parent")));

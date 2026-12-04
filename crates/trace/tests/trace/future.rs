@@ -1,5 +1,5 @@
 use super::probe::{self, Fault, Mark, Probe, Seen};
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{self as trace, Ledger, Sink};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -19,11 +19,11 @@ impl Drop for Returned {
 fn unpolled() {
     let ledger = Arc::new(Ledger::default());
     let seen = Seen::default();
-    let root = Context::root()
+    let root = Scope::root()
         .with(Sink::from(ledger.clone()))
         .with(Mark("captured"));
     let task = root.run(|| trace::carry("never", Probe::new(false, Fault::None, &seen)));
-    Context::root().with(Mark("caller")).run(|| {
+    Scope::root().with(Mark("caller")).run(|| {
         drop(task);
         assert_eq!(probe::who(), "caller");
     });
@@ -35,7 +35,7 @@ fn unpolled() {
 fn pending() {
     let ledger = Arc::new(Ledger::default());
     let seen = Seen::default();
-    let root = Context::root()
+    let root = Scope::root()
         .with(Sink::from(ledger.clone()))
         .with(Mark("captured"));
     let mut task =
@@ -63,7 +63,7 @@ fn pending() {
 fn ready() {
     let ledger = Arc::new(Ledger::default());
     let seen = Seen::default();
-    let root = Context::root()
+    let root = Scope::root()
         .with(Sink::from(ledger.clone()))
         .with(Mark("captured"));
     let mut task =
@@ -84,7 +84,7 @@ fn ready() {
 #[test]
 fn interleaves() {
     let ledger = Arc::new(Ledger::default());
-    let root = Context::root().with(Sink::from(ledger.clone()));
+    let root = Scope::root().with(Sink::from(ledger.clone()));
     let first = root.with(Mark("first"));
     let second = root.with(Mark("second"));
     let mut left = Box::pin(first.run(|| {
@@ -122,7 +122,7 @@ fn borrowed() {
 fn output() {
     let ledger = Arc::new(Ledger::default());
     let seen = Seen::default();
-    let root = Context::root()
+    let root = Scope::root()
         .with(Sink::from(ledger.clone()))
         .with(Mark("captured"));
     let mut task = Box::pin(root.run(|| trace::carry("output", async { Returned(seen.clone()) })));
@@ -132,6 +132,6 @@ fn output() {
     assert_eq!(ledger.query(|_| true).len(), 1);
     drop(task);
     assert!(seen.lock().unwrap().is_empty());
-    Context::root().with(Mark("caller")).run(|| drop(output));
+    Scope::root().with(Mark("caller")).run(|| drop(output));
     assert_eq!(*seen.lock().unwrap(), vec!["output:caller"]);
 }

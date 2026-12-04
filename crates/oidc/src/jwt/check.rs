@@ -12,7 +12,7 @@ pub(super) fn check(claims: &Claims, rules: &Rules<'_>) -> Result<(), Fault> {
     if rules.subject.is_some_and(|subject| subject != claims.sub) {
         return Err(Fault::Subject);
     }
-    if rules.now >= claims.exp.saturating_add(rules.leeway) {
+    if rules.now >= claims.expiry.saturating_add(rules.leeway) {
         return Err(Fault::Expired);
     }
     let future = rules.now.saturating_add(rules.leeway);

@@ -1,5 +1,5 @@
 use super::support;
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{self as trace, Ledger, Sink};
 use std::sync::Arc;
 
@@ -12,7 +12,7 @@ mod probe;
 #[test]
 fn emits() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     assert_eq!(context.run(|| trace::run("turn", || 42)), 42);
     let seen = ledger.query(|record| record.name == "turn");
     assert_eq!(seen.len(), 1);
@@ -22,21 +22,21 @@ fn emits() {
 
 #[test]
 fn silent() {
-    let result = Context::root().run(|| {
+    let result = Scope::root().run(|| {
         trace::run("orphan", || {
             trace::note("seen", "true");
             Err::<(), _>("business")
         })
     });
     assert_eq!(result, Err("business"));
-    let future = Context::root().run(|| trace::carry("silent", async { 9 }));
+    let future = Scope::root().run(|| trace::carry("silent", async { 9 }));
     assert_eq!(support::block(future), 9);
 }
 
 #[test]
 fn lineage() {
     let ledger = Arc::new(Ledger::default());
-    Context::root().with(Sink::from(ledger.clone())).run(|| {
+    Scope::root().with(Sink::from(ledger.clone())).run(|| {
         trace::run("turn", || trace::run("effect.dispatch", || {}));
     });
     let turns = ledger.query(|record| record.name == "turn");
@@ -47,7 +47,7 @@ fn lineage() {
 #[test]
 fn notes() {
     let ledger = Arc::new(Ledger::default());
-    Context::root().with(Sink::from(ledger.clone())).run(|| {
+    Scope::root().with(Sink::from(ledger.clone())).run(|| {
         for reason in ["advanced", "operator_resolved", "advanced"] {
             trace::run("effect.dispatch", || trace::note("effect.reason", reason));
         }
@@ -61,7 +61,7 @@ fn notes() {
 #[test]
 fn carries() {
     let ledger = Arc::new(Ledger::default());
-    let context = Context::root().with(Sink::from(ledger.clone()));
+    let context = Scope::root().with(Sink::from(ledger.clone()));
     let task = context.run(|| {
         trace::carry("turn", async {
             trace::note("phase", "worked");

@@ -1,5 +1,5 @@
 use super::frame::{Finish, Frame};
-use radicula_context::Context;
+use radicula_context::Scope;
 use std::future::Future;
 use std::pin::Pin;
 use std::task::Poll;
@@ -7,7 +7,7 @@ use std::task::Poll;
 #[doc = "Captures the current Root Context. The first poll opens the span; Ready, unwind or destruction ends it locally. Inner-future poll and destruction use the captured context, and Ready destroys the inner future before returning its output. An unpolled future opens no span. Threads and tasks require explicit propagation."]
 pub fn carry<F: Future>(name: &str, future: F) -> Carry<F> {
     Carry {
-        context: Context::current(),
+        context: Scope::current(),
         name: Some(name.into()),
         frame: None,
         future: Some(future),
@@ -17,7 +17,7 @@ pub fn carry<F: Future>(name: &str, future: F) -> Carry<F> {
 pin_project_lite::pin_project! {
     #[must_use = "a traced future must be polled to execute its body"]
     pub struct Carry<F> {
-        context: Context,
+        context: Scope,
         name: Option<String>,
         frame: Option<Frame>,
         #[pin]

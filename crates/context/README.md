@@ -5,18 +5,18 @@ propagation. This strict root library knows no product, resource, trace, cancel
 signal, configuration, executor or serialization protocol.
 
 ```rust
-use radicula_context::Context;
+use radicula_context::Scope;
 
 struct Request(u64);
-let root = Context::root();
+let root = Scope::root();
 let request = root.with(Request(7));
 
-let value = request.run(|| Context::current().get::<Request>().unwrap().0);
+let value = request.run(|| Scope::current().get::<Request>().unwrap().0);
 assert_eq!(value, 7);
-assert!(Context::current().get::<Request>().is_none());
+assert!(Scope::current().get::<Request>().is_none());
 
 let future = request.carry(async {
-    Context::current().get::<Request>().unwrap().0
+    Scope::current().get::<Request>().unwrap().0
 });
 ```
 

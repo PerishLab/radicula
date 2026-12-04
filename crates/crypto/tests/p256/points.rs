@@ -52,7 +52,7 @@ fn identity() {
 }
 
 #[test]
-fn offcurve() {
+fn stray() {
     let mut bytes = generator();
     for index in [1usize, 16, 32, 33, 48, 64] {
         for bit in 0..8 {
@@ -125,7 +125,7 @@ fn fit(text: &str) -> Option<[u8; 32]> {
 }
 
 #[test]
-fn knownanswer() {
+fn vectors() {
     let text = std::fs::read_to_string("vectors/p256/PKV.rsp").unwrap();
     let (mut passed, mut failed) = (0, 0);
     for block in text.split("\n\n").filter(|block| block.contains("Qx =")) {

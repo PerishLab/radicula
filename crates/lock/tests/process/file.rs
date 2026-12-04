@@ -146,7 +146,7 @@ fn waiting() {
     ));
     drop(permit);
     let mut peer = seat.spawn(Mode::Exclusive, "std", "hold");
-    peer.ready();
+    peer.arrive();
     assert!(matches!(
         gate.acquire(Wait::timeout(Duration::from_millis(15))),
         Err(Error::Timeout)

@@ -1,7 +1,7 @@
 import { handle } from "./handle.js";
 import type {
   Address, Binding, Handle, Json, Options, Phase, Reply, Snapshot, State,
-} from "./types.js";
+} from "./model.js";
 import { document, snapshot } from "./value.js";
 
 type Turn<I> = {

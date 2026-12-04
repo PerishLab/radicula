@@ -5,12 +5,12 @@ span completion and synchronous record delivery, without choosing an application
 collector, endpoint, persistence policy or global active session.
 
 ```rust
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace::{Ledger, Sink, note, run};
 use std::sync::Arc;
 
 let ledger = Arc::new(Ledger::default());
-let context = Context::root().with(Sink::from(ledger.clone()));
+let context = Scope::root().with(Sink::from(ledger.clone()));
 let value = context.run(|| run("work", || {
     note("phase", "complete");
     42

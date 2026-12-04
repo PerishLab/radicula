@@ -14,15 +14,15 @@ struct Node {
 }
 
 #[derive(Clone, Default)]
-pub struct Context {
+pub struct Scope {
     head: Option<Arc<Node>>,
 }
 
 thread_local! {
-    static CURRENT: RefCell<Context> = RefCell::new(Context::default());
+    static CURRENT: RefCell<Scope> = RefCell::new(Scope::default());
 }
 
-impl Context {
+impl Scope {
     pub fn root() -> Self {
         Self::default()
     }
@@ -53,7 +53,7 @@ impl Context {
     }
 
     pub fn run<R>(&self, work: impl FnOnce() -> R) -> R {
-        let _scope = Scope(CURRENT.with(|held| held.replace(self.clone())));
+        let _restore = Restore(CURRENT.with(|held| held.replace(self.clone())));
         work()
     }
 
@@ -65,9 +65,9 @@ impl Context {
     }
 }
 
-struct Scope(Context);
+struct Restore(Scope);
 
-impl Drop for Scope {
+impl Drop for Restore {
     fn drop(&mut self) {
         CURRENT.with(|held| held.replace(std::mem::take(&mut self.0)));
     }
@@ -76,7 +76,7 @@ impl Drop for Scope {
 pin_project_lite::pin_project! {
     #[must_use = "a carried future must be polled to execute its body"]
     pub struct Carry<F> {
-        context: Context,
+        context: Scope,
         #[pin]
         future: Option<F>,
     }

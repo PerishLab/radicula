@@ -1,4 +1,4 @@
-use radicula_context::Context;
+use radicula_context::Scope;
 use radicula_trace as trace;
 use std::cell::Cell;
 use std::future::Future;
@@ -64,7 +64,7 @@ impl Drop for Probe {
 }
 
 pub(super) fn who() -> &'static str {
-    Context::current()
+    Scope::current()
         .get::<Mark>()
         .map_or("outside", |mark| mark.0)
 }
