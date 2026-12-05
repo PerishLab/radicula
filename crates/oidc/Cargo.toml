@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Vendor-neutral OIDC token and bounded exchange protocol primitives"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dependencies]

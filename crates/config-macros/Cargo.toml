@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Derive support for the Radicula configuration capability"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [lib]

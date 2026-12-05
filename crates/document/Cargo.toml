@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Structured document values with exact path addressing and explicit presence"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dependencies]

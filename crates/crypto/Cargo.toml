@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Self-contained hashes, AEADs, key agreement and signature verification with no dependencies"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dev-dependencies]

@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Synchronous HTTP transport and a JSON request facade"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dependencies]

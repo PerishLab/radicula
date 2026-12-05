@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Optional method instrumentation for Radicula Trace"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [lib]

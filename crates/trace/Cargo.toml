@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Scoped trace records over explicit execution context"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 autotests = false
