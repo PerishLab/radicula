@@ -6,5 +6,5 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Strict text substitution with caller-owned variables"
-readme = "README.md"
+readme = false
 publish = ["perish"]

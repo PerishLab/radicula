@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Composable Git contexts and lossless command result boundaries"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dev-dependencies]

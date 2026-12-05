@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Configuration layers with explicit inputs"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [dependencies]

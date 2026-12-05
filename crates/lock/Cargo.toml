@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Scoped execution coordination over memory and caller-owned files"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [features]

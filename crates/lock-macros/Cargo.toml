@@ -6,7 +6,7 @@ license.workspace = true
 license-file.workspace = true
 repository.workspace = true
 description = "Method attributes for the Radicula lock execution protocol"
-readme = "README.md"
+readme = false
 publish = ["perish"]
 
 [lib]
